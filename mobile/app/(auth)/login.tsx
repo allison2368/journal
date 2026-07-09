@@ -7,25 +7,14 @@ import {
   Platform,
   ScrollView,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { Link, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as WebBrowser from 'expo-web-browser';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
-import {
-  signInWithEmail,
-  signInWithGoogle,
-  signInWithFacebook,
-  useGoogleAuth,
-  useFacebookAuth,
-  isDemoMode,
-} from '@/services/auth';
+import { signInWithEmail } from '@/services/auth';
 import { useAuth } from '@/context/AuthContext';
 import { colors, spacing, typography } from '@/constants/theme';
-
-WebBrowser.maybeCompleteAuthSession();
 
 export default function LoginScreen() {
   const { demoMode } = useAuth();
@@ -33,23 +22,6 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
-  const [googleRequest, googleResponse, promptGoogle] = useGoogleAuth();
-  const [fbRequest, fbResponse, promptFacebook] = useFacebookAuth();
-
-  React.useEffect(() => {
-    if (googleResponse?.type === 'success') {
-      const idToken = googleResponse.params.id_token;
-      if (idToken) handleGoogle(idToken);
-    }
-  }, [googleResponse]);
-
-  React.useEffect(() => {
-    if (fbResponse?.type === 'success') {
-      const token = fbResponse.params.access_token;
-      if (token) handleFacebook(token);
-    }
-  }, [fbResponse]);
 
   const handleEmailLogin = async () => {
     setError('');
@@ -63,30 +35,6 @@ export default function LoginScreen() {
       router.replace('/(app)');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Sign in failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogle = async (idToken: string) => {
-    setLoading(true);
-    try {
-      await signInWithGoogle(idToken);
-      router.replace('/(app)');
-    } catch (e) {
-      Alert.alert('Google Sign In', e instanceof Error ? e.message : 'Failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleFacebook = async (token: string) => {
-    setLoading(true);
-    try {
-      await signInWithFacebook(token);
-      router.replace('/(app)');
-    } catch (e) {
-      Alert.alert('Facebook Sign In', e instanceof Error ? e.message : 'Failed');
     } finally {
       setLoading(false);
     }
@@ -121,7 +69,7 @@ export default function LoginScreen() {
           {demoMode ? (
             <View style={styles.demoBanner}>
               <Text style={styles.demoText}>
-                Demo mode — configure Firebase in .env to enable cloud sync & OAuth
+                Demo mode — configure Firebase in .env to save your email and entries to the cloud
               </Text>
             </View>
           ) : null}
@@ -146,42 +94,6 @@ export default function LoginScreen() {
             />
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <Button title="Sign In" onPress={handleEmailLogin} loading={loading} />
-          </View>
-
-          <View style={styles.dividerRow}>
-            <View style={styles.divider} />
-            <Text style={styles.dividerText}>or continue with</Text>
-            <View style={styles.divider} />
-          </View>
-
-          <View style={styles.social}>
-            <Button
-              title="Google"
-              variant="social"
-              onPress={() => {
-                if (demoMode) {
-                  handleDemoLogin();
-                  return;
-                }
-                promptGoogle();
-              }}
-              disabled={!demoMode && !googleRequest}
-              loading={loading}
-            />
-            <View style={styles.socialGap} />
-            <Button
-              title="Facebook"
-              variant="social"
-              onPress={() => {
-                if (demoMode) {
-                  handleDemoLogin();
-                  return;
-                }
-                promptFacebook();
-              }}
-              disabled={!demoMode && !fbRequest}
-              loading={loading}
-            />
           </View>
 
           {demoMode ? (
@@ -247,23 +159,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     marginLeft: 4,
   },
-  dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: spacing.md,
-  },
-  divider: {
-    flex: 1,
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.separator,
-  },
-  dividerText: {
-    ...typography.footnote,
-    color: colors.labelTertiary,
-    marginHorizontal: 12,
-  },
-  social: { marginBottom: spacing.md },
-  socialGap: { height: 10 },
   demoBtn: { marginTop: 4 },
   footer: {
     flexDirection: 'row',

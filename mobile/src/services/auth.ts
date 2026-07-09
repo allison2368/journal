@@ -4,26 +4,11 @@ import {
   signOut as firebaseSignOut,
   onAuthStateChanged,
   updateProfile,
-  GoogleAuthProvider,
-  FacebookAuthProvider,
-  signInWithCredential,
   User,
 } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
-import * as Google from 'expo-auth-session/providers/google';
-import * as Facebook from 'expo-auth-session/providers/facebook';
-import * as WebBrowser from 'expo-web-browser';
-import { makeRedirectUri } from 'expo-auth-session';
-import {
-  getFirebaseAuth,
-  getFirebaseDb,
-  getGoogleWebClientId,
-  getFacebookAppId,
-  isFirebaseConfigured,
-} from '@/config/firebase';
+import { getFirebaseAuth, getFirebaseDb, isFirebaseConfigured } from '@/config/firebase';
 import type { UserProfile } from '@/types';
-
-WebBrowser.maybeCompleteAuthSession();
 
 const DEMO_USER: UserProfile = {
   uid: 'demo-user',
@@ -128,32 +113,6 @@ export async function signInWithEmail(email: string, password: string): Promise<
   return ensureUserProfile(cred.user);
 }
 
-export async function signInWithGoogle(idToken: string): Promise<UserProfile> {
-  if (!isFirebaseConfigured()) {
-    demoLoggedIn = true;
-    notifyDemoListeners();
-    return demoProfile;
-  }
-
-  const auth = getFirebaseAuth();
-  const credential = GoogleAuthProvider.credential(idToken);
-  const cred = await signInWithCredential(auth, credential);
-  return ensureUserProfile(cred.user);
-}
-
-export async function signInWithFacebook(accessToken: string): Promise<UserProfile> {
-  if (!isFirebaseConfigured()) {
-    demoLoggedIn = true;
-    notifyDemoListeners();
-    return demoProfile;
-  }
-
-  const auth = getFirebaseAuth();
-  const credential = FacebookAuthProvider.credential(accessToken);
-  const cred = await signInWithCredential(auth, credential);
-  return ensureUserProfile(cred.user);
-}
-
 export async function signOut(): Promise<void> {
   if (!isFirebaseConfigured()) {
     demoLoggedIn = false;
@@ -180,24 +139,6 @@ export function subscribeToAuth(callback: (user: User | null) => void): () => vo
     return () => demoListeners.delete(callback);
   }
   return onAuthStateChanged(getFirebaseAuth(), callback);
-}
-
-export function useGoogleAuth() {
-  const clientId = getGoogleWebClientId();
-  return Google.useAuthRequest({
-    webClientId: clientId || undefined,
-    iosClientId: clientId || undefined,
-    androidClientId: clientId || undefined,
-    redirectUri: makeRedirectUri({ scheme: 'journal' }),
-  });
-}
-
-export function useFacebookAuth() {
-  const appId = getFacebookAppId();
-  return Facebook.useAuthRequest({
-    clientId: appId || 'placeholder',
-    redirectUri: makeRedirectUri({ scheme: 'journal' }),
-  });
 }
 
 export function isDemoMode(): boolean {

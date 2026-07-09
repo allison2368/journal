@@ -84,8 +84,8 @@ export default function SettingsScreen() {
             <Text style={styles.sectionHeader}>DEVELOPER</Text>
             <View style={styles.group}>
               <Text style={styles.demoNote}>
-                Running in demo mode. Add Firebase credentials to .env for cloud sync,
-                Google/Facebook sign-in, and remote ML analysis.
+                Running in demo mode. Add Firebase credentials to .env for cloud sync
+                and remote ML analysis.
               </Text>
             </View>
           </>

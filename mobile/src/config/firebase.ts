@@ -54,14 +54,6 @@ export function isFirebaseConfigured(): boolean {
   return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 }
 
-export function getGoogleWebClientId(): string {
-  return env('EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID') ?? '';
-}
-
-export function getFacebookAppId(): string {
-  return env('EXPO_PUBLIC_FACEBOOK_APP_ID') ?? '';
-}
-
 export function getSentimentApiUrl(): string | undefined {
   return env('EXPO_PUBLIC_SENTIMENT_API_URL');
 }
